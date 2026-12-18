@@ -1,56 +1,139 @@
-# IMDB BERT Sentiment
+# IMDb Sentiment Analysis: Logistic Regression vs DistilBERT
 
-Fine-tuning DistilBERT for movie-review sentiment classification and comparing it against a TF-IDF + Logistic Regression baseline, then serving the model through a FastAPI app.
+## Overview
 
-**Status:** In progress (starts Dec 9, 2026)
+This project compares two approaches to IMDb movie review sentiment analysis:
 
-## Goal
+1. **Logistic Regression** – A traditional machine learning model using TF-IDF features.
+2. **DistilBERT** – A transformer-based deep learning model fine-tuned for binary sentiment classification.
 
-Rebuild my earlier IMDB sentiment classifier with a transformer, measure whether it actually improves on the baseline, and understand why.
+The goal is to evaluate both models on the same test dataset and build a Streamlit application where users can compare their predictions.
+
+## Features
+
+- IMDb movie review sentiment classification.
+- Comparison between Logistic Regression and DistilBERT.
+- Fine-tuning of a pretrained DistilBERT model.
+- GPU-accelerated training using PyTorch and CUDA.
+- Side-by-side predictions and confidence scores.
+- Interactive Streamlit web application.
+- Model accuracy comparison visualization.
+
+## Model Performance
+
+Both models were evaluated on the same 25,000 IMDb test reviews.
+
+| Model | Accuracy |
+|---|---:|
+| Logistic Regression (TF-IDF) | 91.12% |
+| DistilBERT | 90.51% |
+
+Logistic Regression achieved approximately 0.61 percentage points higher accuracy than DistilBERT in this experiment.
+
+### Accuracy Comparison
+
+![Model Accuracy Comparison](images/model_accuracy_comparison.png)
+
+## Tech Stack
+
+- **Programming Language:** Python
+- **Deep Learning:** PyTorch
+- **NLP & Transformers:** Hugging Face Transformers, DistilBERT
+- **Machine Learning:** Scikit-learn, TF-IDF, Logistic Regression
+- **Data Processing:** NumPy, Pandas
+- **Visualization:** Matplotlib, Seaborn
+- **Web Application:** Streamlit
+- **Development:** Jupyter Notebook, Git, GitHub
 
 ## Dataset
 
-- IMDB Dataset of 50,000 movie reviews (25,000 positive, 25,000 negative)
-- Same 80/20 train/test split (`random_state=42`) for every model, so the comparison is fair
+This project uses the IMDb Movie Reviews Dataset from Hugging Face (`stanfordnlp/imdb`).
 
-## Results
+- **Training samples:** 25,000
+- **Testing samples:** 25,000
+- **Unsupervised samples:** 50,000 (not used)
+- **Classes:** Positive and Negative
+- **Label distribution:** Balanced, with 12,500 reviews per class in both training and testing sets.
 
-| Model | Test accuracy | Precision | Recall | F1 |
-|---|---|---|---|---|
-| TF-IDF (5,000 features) + Logistic Regression | 89.4% | - | - | - |
-| DistilBERT (fine-tuned) | _TBD_ | _TBD_ | _TBD_ | _TBD_ |
+The same 25,000 test reviews were used to evaluate both models.
 
-_Numbers are filled in only after I measure them on the held-out test set._
+## Project Structure
 
-## Plan
-
-- [ ] Re-run the TF-IDF baseline and record precision, recall and F1
-- [ ] Wrap the baseline in a FastAPI `/predict` endpoint
-- [ ] Fine-tune DistilBERT on Google Colab (free GPU)
-- [ ] Evaluate on the same test split and compare with the baseline
-- [ ] Error analysis: review 20-30 misclassified reviews and note why (sarcasm, mixed sentiment, etc.)
-- [ ] Swap the BERT model into the API
-- [ ] Deploy on Hugging Face Spaces
-- [ ] Add a live demo link and screenshots
-
-## Tech stack
-
-Python, Pandas, Scikit-learn, Hugging Face Transformers, PyTorch, FastAPI, Google Colab
-
-## Repository structure (planned)
-
-```
+```text
 imdb-bert-sentiment/
-├── notebooks/       # baseline and DistilBERT fine-tuning notebooks
-├── app/             # FastAPI application
-├── requirements.txt
-└── README.md
+│
+├── images/
+│   └── model_accuracy_comparison.png
+│
+├── models/
+│   ├── sentiment_model.pkl
+│   ├── tfidf_vectorizer.pkl
+│   └── distilbert-imdb/
+│
+├── notebooks/
+│   └── distilbert_imdb.ipynb
+│
+├── app.py
+├── compare_app.py
+├── README.md
+└── requirements.txt
 ```
 
-## Error analysis
+## Installation and Setup
 
-_To be written after evaluation._
+### 1. Clone the repository
 
-## Author
+```bash
+git clone https://github.com/saikiran-shriram/imdb-bert-sentiment.git
+cd imdb-bert-sentiment
+```
 
-Saikiran Shriram — [GitHub](https://github.com/saikiran-shriram) | [LinkedIn](https://linkedin.com/in/saikiran-shriram)
+### 2. Create and activate a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+Windows:
+
+```bash
+.venv\Scripts\activate
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Run the Streamlit application
+
+```bash
+streamlit run compare_app.py
+```
+
+Open the local URL displayed in your terminal to use the application.
+
+## How It Works
+
+1. Enter an IMDb movie review in the Streamlit application.
+2. The review is processed by both models.
+3. Logistic Regression uses TF-IDF vectorization before prediction.
+4. DistilBERT tokenizes the review and generates sentiment predictions.
+5. The application displays both predictions and their confidence scores.
+6. The results can be compared side by side.
+
+## Limitations
+
+- DistilBERT was fine-tuned for 2 epochs with a maximum sequence length of 256 tokens.
+- Reviews longer than the maximum sequence length are truncated.
+- Confidence scores are model outputs and are not necessarily calibrated probabilities of correctness.
+- Model performance may vary with different training settings and datasets.
+
+## Future Improvements
+
+- Experiment with additional training epochs and hyperparameters.
+- Explore improved sequence lengths and batch sizes.
+- Perform more extensive error analysis.
+- Evaluate both models on additional review datasets.
+- Explore model deployment options.

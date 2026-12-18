@@ -1,3 +1,13 @@
 streamlit
+torch
+transformers
 scikit-learn
 joblib
+numpy
+pandas
+matplotlib
+seaborn
+datasets
+accelerate
+jupyter
+ipykernel
